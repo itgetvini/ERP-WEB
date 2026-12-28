@@ -30,6 +30,7 @@ import { useSelector } from 'react-redux';
 import { selectCurrentUser } from '../../../store/authSlice';
 import { cn } from '../../../utils/cn';
 import { formatCurrency, formatDate } from '../../../utils/format';
+import { resolveVatRate } from '../../../utils/vat';
 import { canUnlockDebt } from '../../../utils/projectPause';
 
 export const FinancialInfo = ({ contract, project }) => {
@@ -64,7 +65,13 @@ export const FinancialInfo = ({ contract, project }) => {
     }
   };
 
-  const sellingPrice = Number(contract.totalWithVat || contract.selling_price || 0);
+  const netSellingPrice = Number(contract.sellingPrice ?? contract.selling_price ?? 0);
+  const vatRate = resolveVatRate(contract);
+  const vatAmount =
+    contract.vatAmount !== undefined && contract.vatAmount !== null
+      ? Number(contract.vatAmount)
+      : netSellingPrice * (vatRate / 100);
+  const sellingPrice = Number(contract.totalWithVat || netSellingPrice + vatAmount || 0);
   // Unified Data Processing
   const processedMilestones = milestones?.map(m => {
     // Find debt associated with this milestone
@@ -128,9 +135,23 @@ export const FinancialInfo = ({ contract, project }) => {
     <div className="space-y-8 max-w-5xl mx-auto">
       {/* Premium Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="bg-gradient-to-br from-indigo-600 to-blue-700 p-6 rounded-2xl shadow-lg shadow-blue-100 text-white relative overflow-hidden group flex justify-around flex-col">
-          <p className="text-blue-100 text-[10px] font-black uppercase tracking-[0.2em] mb-1">Tổng giá trị hợp đồng</p>
-          <div className="text-xl font-black">{formatCurrency(sellingPrice)}</div>
+        <div className="bg-gradient-to-br from-indigo-600 to-blue-700 p-6 rounded-2xl shadow-lg shadow-blue-100 text-white relative overflow-hidden group flex justify-between flex-col gap-3">
+          <div>
+            <p className="text-blue-100 text-[10px] font-black uppercase tracking-[0.2em] mb-1">
+              Tổng giá trị hợp đồng (Có VAT {vatRate}%)
+            </p>
+            <div className="text-xl font-black">{formatCurrency(sellingPrice)}</div>
+          </div>
+          <div className="grid grid-cols-2 gap-3 border-t border-white/20 pt-3 text-xs">
+            <div>
+              <p className="text-blue-100/80 text-[10px] font-bold uppercase tracking-wider">Giá chưa thuế</p>
+              <p className="font-extrabold text-white mt-0.5">{formatCurrency(netSellingPrice)}</p>
+            </div>
+            <div>
+              <p className="text-blue-100/80 text-[10px] font-bold uppercase tracking-wider">Thuế VAT ({vatRate}%)</p>
+              <p className="font-extrabold text-white mt-0.5">{formatCurrency(vatAmount)}</p>
+            </div>
+          </div>
         </div>
 
         <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex flex-col justify-between group hover:border-green-200 transition-all">

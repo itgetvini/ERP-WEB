@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { X, Plus, Trash2, ChevronDown, ChevronUp } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { useCreateContractMutation } from '../../api/contracts';
+import { getDefaultVatRate } from '../../utils/vat';
 import { useGetCustomersQuery } from '../../api/customers';
 import { useGetReferralPartnersQuery } from '../../api/referralPartners';
 import { useGetServicesQuery } from '../../api/services';
@@ -267,8 +268,9 @@ export const ContractModal = ({ isOpen, onClose }) => {
     }
   };
 
+  const vatRate = getDefaultVatRate();
   const estimatedSubtotal = calculateTotal();
-  const estimatedTotalWithVat = estimatedSubtotal * 1.08;
+  const estimatedTotalWithVat = estimatedSubtotal * (1 + vatRate / 100);
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 animate-in fade-in duration-200">
@@ -679,7 +681,7 @@ export const ContractModal = ({ isOpen, onClose }) => {
           <div>
             <div className="text-xs text-gray-500 font-semibold">TỔNG GIÁ TRỊ TẠM TÍNH</div>
             <div className="text-xl font-bold text-blue-600">{estimatedSubtotal.toLocaleString('vi-VN')} đ</div>
-            <div className="mt-2 text-xs font-semibold text-gray-500">TỔNG CỘNG CÓ VAT (8%)</div>
+            <div className="mt-2 text-xs font-semibold text-gray-500">TỔNG CỘNG CÓ VAT ({vatRate}%)</div>
             <div className="text-xl font-bold text-blue-600">{estimatedTotalWithVat.toLocaleString('vi-VN')} đ</div>
           </div>
           <div className="flex gap-3">

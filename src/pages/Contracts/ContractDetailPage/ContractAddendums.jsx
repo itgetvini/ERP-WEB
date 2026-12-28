@@ -3,6 +3,7 @@ import { Decimal } from 'decimal.js';
 import { Calendar, Check, ChevronDown, ChevronRight, Eye, FileText, X, XCircle } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { formatCurrency, formatNumber } from '../../../utils/format';
+import { getDefaultVatRate, resolveVatRate } from '../../../utils/vat';
 import {
     useBodApproveAddendumMutation,
     useBodRejectAddendumMutation,
@@ -65,7 +66,9 @@ const calculatePriceByType = (item, priceType) => {
 const getServiceKey = (item, index) =>
     item.serviceId || item.sourceContractServiceId || item.serviceName || `service-${index}`;
 
-const buildGroupedItems = (selectedItems = []) => {
+const buildGroupedItems = (selectedItems = [], vatRate = getDefaultVatRate()) => {
+    const vatRateDecimal = resolveVatRate(vatRate) / 100;
+    const grossMultiplier = 1 + vatRateDecimal;
     const packages = {};
     const standaloneMap = {};
 
@@ -81,8 +84,8 @@ const buildGroupedItems = (selectedItems = []) => {
             cost,
             lineSellingPrice: sellingPrice * quantity,
             lineCost: cost * quantity,
-            lineVat: sellingPrice * quantity * 0.08,
-            lineTotalWithVat: sellingPrice * quantity * 1.08,
+            lineVat: sellingPrice * quantity * vatRateDecimal,
+            lineTotalWithVat: sellingPrice * quantity * grossMultiplier,
             unit: item.unit || '',
             description: item.description || item.service?.description || '',
         };
@@ -445,12 +448,13 @@ const AddendumDetailModal = ({
     const canReview = canSaleReview || canBodReview;
     const canEditPrices = canSaleReview || canResubmit;
     const canEditCustomPrices = canEditPrices && priceType === PRICE_TYPES.CUSTOM;
-    const groupedItems = useMemo(() => buildGroupedItems(editableItems), [editableItems]);
+    const vatRate = resolveVatRate(addendum);
+    const groupedItems = useMemo(() => buildGroupedItems(editableItems, vatRate), [editableItems, vatRate]);
     const sellingPrice = useMemo(() => editableItems.reduce((sum, item) =>
         sum + Number(item.sellingPrice || 0) * Number(item.quantity || 1), 0), [editableItems]);
     const cost = useMemo(() => editableItems.reduce((sum, item) =>
         sum + Number(item.cost || 0) * Number(item.quantity || 1), 0), [editableItems]);
-    const vat = sellingPrice * 0.08;
+    const vat = sellingPrice * (vatRate / 100);
     const totalWithVat = sellingPrice + vat;
     const profit = sellingPrice - cost;
     const profitMargin = sellingPrice > 0 ? ((profit / sellingPrice) * 100).toFixed(1) : 0;
@@ -582,7 +586,7 @@ const AddendumDetailModal = ({
                                 <p className="text-lg font-black text-blue-600">{formatCurrency(sellingPrice)}</p>
                             </div>
                             <div className="rounded-xl border border-gray-100/50 bg-gray-50/50 p-3">
-                                <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-gray-400">VAT (8%)</p>
+                                <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-gray-400">VAT ({vatRate}%)</p>
                                 <p className="text-lg font-bold text-gray-700">{formatCurrency(vat)}</p>
                             </div>
                             <div className="rounded-xl border border-gray-100/50 bg-gray-50/50 p-3">
@@ -609,7 +613,7 @@ const AddendumDetailModal = ({
                                             <th className="px-4 py-3 text-center text-sm font-semibold text-gray-700">Số lượng</th>
                                             <th className="px-4 py-3 text-right text-sm font-semibold text-gray-700">Đơn giá</th>
                                             <th className="px-4 py-3 text-right text-sm font-semibold text-gray-700">Giá vốn</th>
-                                            <th className="px-4 py-3 text-right text-sm font-semibold text-gray-700">VAT (8%)</th>
+                                            <th className="px-4 py-3 text-right text-sm font-semibold text-gray-700">VAT ({vatRate}%)</th>
                                             <th className="px-4 py-3 text-right text-sm font-semibold text-gray-700">Thành tiền</th>
                                         </tr>
                                     </thead>

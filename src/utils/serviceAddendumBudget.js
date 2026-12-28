@@ -1,4 +1,5 @@
 import { Decimal } from 'decimal.js';
+import { getDefaultVatRate, resolveVatRate } from './vat';
 
 export const getServiceLineCost = (item) => new Decimal(item.cost || 0).plus(item.budget || 0).mul(item.quantity || 1).toNumber();
 
@@ -17,7 +18,9 @@ export const toServiceAddendumPricingItem = (item) => {
   };
 };
 
-export const getServiceAddendumTotals = (items) => {
+export const getServiceAddendumTotals = (items, vatRate = getDefaultVatRate()) => {
+  const vatDecimal = new Decimal(resolveVatRate(vatRate)).div(100);
+  const grossMultiplier = new Decimal(1).plus(vatDecimal);
   const totals = items.reduce((sum, item) => {
     const quantity = new Decimal(item.quantity || 1);
     return {
@@ -28,7 +31,7 @@ export const getServiceAddendumTotals = (items) => {
   }, { revenue: new Decimal(0), cost: new Decimal(0), budget: new Decimal(0) });
   const profit = totals.revenue.minus(totals.cost);
   return Object.fromEntries(Object.entries({
-    ...totals, profit, vat: totals.revenue.mul('0.08'), totalWithVat: totals.revenue.mul('1.08'),
+    ...totals, profit, vat: totals.revenue.mul(vatDecimal), totalWithVat: totals.revenue.mul(grossMultiplier),
     margin: totals.revenue.gt(0) ? profit.div(totals.revenue).mul(100) : new Decimal(0),
   }).map(([key, value]) => [key, value.toNumber()]));
 };
