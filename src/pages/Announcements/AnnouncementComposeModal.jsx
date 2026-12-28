@@ -27,7 +27,7 @@ const PRIORITY_OPTIONS = [
   { value: 'URGENT', label: 'Khẩn cấp' },
 ];
 
-const ROLE_OPTIONS = ['BOD', 'ADMIN', 'ADMIN_SALE', 'BD', 'PM', ...STAFF_ROLES];
+const ROLE_OPTIONS = ['BOD', 'ADMIN', 'ADMIN_SALE', 'BD', 'PM', 'ACCOUNT', ...STAFF_ROLES];
 
 const SCOPE_OPTIONS = [
   { value: 'ALL', label: 'Toàn công ty' },

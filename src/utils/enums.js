@@ -325,6 +325,7 @@ export const USER_ROLE = {
   ADMIN_SALE: "ADMIN kinh doanh",
   BD: "BD",
   PM: "PM",
+  ACCOUNT: "Account",
   CONTENT_A: "Content A",
   CONTENT_B: "Content B",
   CONTENT_C: "Content C",
@@ -363,11 +364,12 @@ export const USER_ROLE_OPTIONS = [
   { value: 'BD', label: USER_ROLE.BD },
   { value: 'ADMIN_SALE', label: USER_ROLE.ADMIN_SALE },
   { value: 'PM', label: USER_ROLE.PM },
+  { value: 'ACCOUNT', label: USER_ROLE.ACCOUNT },
   ...STAFF_ROLES.map((role) => ({ value: role, label: USER_ROLE[role] || role })),
 ];
 
 export const PROJECT_MEMBER_EXCLUDED_ACCOUNT_ROLES = ['ADMIN_SALE', 'BOD', 'BD'];
-export const PROJECT_MANAGEMENT_ROLES = ['ADMIN', 'BOD', 'PM'];
+export const PROJECT_MANAGEMENT_ROLES = ['ADMIN', 'BOD', 'PM', 'ACCOUNT'];
 export const ACCEPTANCE_APPROVER_ROLES = ['ADMIN', 'BOD', 'ADMIN_SALE'];
 
 export const USER_ROLE_COLORS = {
@@ -376,6 +378,7 @@ export const USER_ROLE_COLORS = {
   BD: 'bg-emerald-50 text-emerald-700 border-emerald-100',
   ADMIN_SALE: 'bg-violet-50 text-violet-700 border-violet-100',
   PM: 'bg-purple-50 text-purple-700 border-purple-100',
+  ACCOUNT: 'bg-sky-50 text-sky-700 border-sky-100',
   CONTENT_A: 'bg-orange-50 text-orange-700 border-orange-100',
   CONTENT_B: 'bg-orange-50 text-orange-700 border-orange-100',
   CONTENT_C: 'bg-orange-50 text-orange-700 border-orange-100',

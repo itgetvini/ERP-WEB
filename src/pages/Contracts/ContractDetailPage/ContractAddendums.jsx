@@ -253,7 +253,7 @@ export const ContractAddendums = ({ addendums = [], currentUser }) => {
     const userRole = getUserRole(currentUser);
     const isSale = ['BD', 'ADMIN'].includes(userRole);
     const isBod = ['BOD', 'ADMIN'].includes(userRole);
-    const isPmOrAdmin = ['PM', 'ADMIN'].includes(userRole);
+    const isPmOrAdmin = ['PM', 'ACCOUNT', 'ADMIN'].includes(userRole);
     const isMutating = isSaleApproving || isSaleRejecting || isResubmitting || isBodApproving || isBodRejecting;
 
     return (

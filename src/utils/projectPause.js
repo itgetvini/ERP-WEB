@@ -98,7 +98,7 @@ export const isProjectBdOwner = (project, user) => {
 export const canRequestPause = (project, user) => {
   if (project?.status !== PROJECT_STATUS.IN_PROGRESS) return false;
   if (isManagement(user)) return true;
-  if (user?.role === 'PM') return isProjectPm(project, user);
+  if (['PM', 'ACCOUNT'].includes(user?.role)) return isProjectPm(project, user);
   if (user?.role === 'BD') return isProjectBdOwner(project, user);
   return false;
 };
@@ -114,7 +114,7 @@ export const canApprovePause = (user) => isManagement(user);
 export const canResume = (project, user) => {
   if (project?.status !== PROJECT_STATUS.ON_HOLD) return false;
   if (isManagement(user)) return true;
-  if (user?.role === 'PM') return isProjectPm(project, user);
+  if (['PM', 'ACCOUNT'].includes(user?.role)) return isProjectPm(project, user);
   if (user?.role === 'BD') return isProjectBdOwner(project, user);
   return false;
 };
@@ -134,7 +134,7 @@ export const canCloseDirect = (project, user) => {
 export const canRequestClose = (project, user) => {
   if (project?.status !== PROJECT_STATUS.ON_HOLD) return false;
   if (isManagement(user)) return true;
-  if (user?.role === 'PM') return isProjectPm(project, user);
+  if (['PM', 'ACCOUNT'].includes(user?.role)) return isProjectPm(project, user);
   return false;
 };
 

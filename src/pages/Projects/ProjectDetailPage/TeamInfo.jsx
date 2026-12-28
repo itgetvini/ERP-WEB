@@ -198,7 +198,7 @@ export const TeamInfo = ({ team, isOnHold = false, isClosed = false, project }) 
     const [draftRoles, setDraftRoles] = useState([]);
 
     const currentUserId = getCurrentUserId(currentUser);
-    const isCurrentProjectManager = currentUser?.role === 'PM' && members.some(member =>
+    const isCurrentProjectManager = ['PM', 'ACCOUNT'].includes(currentUser?.role) && members.some(member =>
         isSameUser(member.user?.id, currentUserId) && hasTeamMemberRole(member, TEAM_MEMBER_ROLE.PROJECT_MANAGER)
     );
     const isProjectLead = isSameUser(currentUserId, team?.teamLead?.id) ||

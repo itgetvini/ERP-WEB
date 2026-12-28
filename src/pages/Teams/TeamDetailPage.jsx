@@ -47,7 +47,7 @@ export const TeamDetailPage = () => {
     const [selectedUserId, setSelectedUserId] = useState('');
     const [selectedRoles, setSelectedRoles] = useState([TEAM_MEMBER_ROLE.EDITOR]);
     const currentUserId = getCurrentUserId(currentUser);
-    const isCurrentProjectManager = currentUser?.role === 'PM' && team?.members?.some(member =>
+    const isCurrentProjectManager = ['PM', 'ACCOUNT'].includes(currentUser?.role) && team?.members?.some(member =>
         isSameUser(member.user?.id, currentUserId) && hasTeamMemberRole(member, TEAM_MEMBER_ROLE.PROJECT_MANAGER)
     );
     const canManageTeam = currentUser?.role === 'ADMIN' || isCurrentProjectManager;

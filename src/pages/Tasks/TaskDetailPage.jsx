@@ -73,7 +73,7 @@ export const TaskDetailPage = () => {
     const canAssignOpportunityVideoTask = !isProjectOnHold &&
         isVideoDemoTask &&
         task?.status === 'PENDING' &&
-        ['PM', 'ADMIN'].includes(currentUserRole);
+        ['PM', 'ACCOUNT', 'ADMIN'].includes(currentUserRole);
     const isAssigneeOrHelper = isSameUser(currentUserId, task?.assigneeId) ||
         isSameUser(currentUserId, task?.assignee?.id) ||
         isSameUser(currentUserId, task?.helperId) ||
@@ -81,7 +81,7 @@ export const TaskDetailPage = () => {
     const canReviewOpportunityVideoTask = !isProjectOnHold &&
         isVideoDemoTask &&
         task?.status === 'AWAITING_REVIEW' &&
-        ['PM', 'ADMIN'].includes(currentUserRole) &&
+        ['PM', 'ACCOUNT', 'ADMIN'].includes(currentUserRole) &&
         !isAssigneeOrHelper;
     const canStartTask = !isProjectOnHold &&
         task?.status === 'NOT_STARTED' &&

@@ -69,7 +69,7 @@ const getNormalizedProjectName = (projName, requestType) => {
 export const getPositionByRole = (role) => {
     if (!role) return 'Nhân viên';
     const upper = String(role).toUpperCase().trim();
-    if (['BD', 'BOD', 'PM'].includes(upper)) {
+    if (['BD', 'BOD', 'PM', 'ACCOUNT'].includes(upper)) {
         return 'Quản lý';
     }
     return 'Nhân viên';
@@ -82,7 +82,7 @@ export const getDepartmentByRole = (role) => {
     const upper = String(role).toUpperCase().trim();
     if (upper === 'BD') return 'Phòng kinh doanh';
     if (upper === 'ADMIN_SALE' || upper === 'ADMIN_SALES') return 'Phòng hành chính nhân sự';
-    if (['EDITOR', 'CONTENT', 'DESIGN', 'PM'].includes(upper)) return 'Phòng dự án';
+    if (['EDITOR', 'CONTENT', 'DESIGN', 'PM', 'ACCOUNT'].includes(upper)) return 'Phòng dự án';
     return '';
 };
 

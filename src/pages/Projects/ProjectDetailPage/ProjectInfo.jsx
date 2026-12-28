@@ -508,7 +508,7 @@ const ProductDescriptionSection = ({ project }) => {
     const userRole = getUserAccountRole(user);
     const isAdmin = ['ADMIN', 'BOD'].includes(userRole);
     const hasPendingSubmission = submissions.some((submission) => submission?.status === 'PENDING_REVIEW');
-    const isAssignedPm = (userRole === 'PM' || isSameUser(project?.projectManager?.id, currentUserId)) &&
+    const isAssignedPm = (['PM', 'ACCOUNT'].includes(userRole) || isSameUser(project?.projectManager?.id, currentUserId)) &&
         project?.team?.members?.some((member) =>
             hasTeamMemberRole(member, TEAM_MEMBER_ROLE.PROJECT_MANAGER) &&
             isSameUser(member.user?.id, currentUserId)
@@ -1254,7 +1254,7 @@ export const ProjectInfo = ({ project }) => {
     });
     const currentUserId = getCurrentUserId(user);
     const userRole = getUserAccountRole(user);
-    const isAssignedPm = userRole === 'PM' && project?.team?.members?.some(member =>
+    const isAssignedPm = ['PM', 'ACCOUNT'].includes(userRole) && project?.team?.members?.some(member =>
         hasTeamMemberRole(member, TEAM_MEMBER_ROLE.PROJECT_MANAGER) &&
         isSameUser(member.user?.id, currentUserId)
     );

@@ -90,8 +90,8 @@ export const MemberView = ({
     const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
     const member = dashboard?.member || {};
     const userRole = user?.role || user?.account?.role;
-    const isManagementOrAdmin = ['ADMIN', 'BOD', 'PM'].includes(userRole);
-    const isPM = userRole === 'PM';
+    const isManagementOrAdmin = ['ADMIN', 'BOD', 'PM', 'ACCOUNT'].includes(userRole);
+    const isPM = ['PM', 'ACCOUNT'].includes(userRole);
     const isPMOverview = isPM && !isViewingMember && viewMode === 'overview';
     const hideLowerSection = isAccountViewingMember ||
                              Boolean(dashboard?.scope?.isAccountViewingMember) ||

@@ -116,7 +116,7 @@ const MediaGallery = ({ media }) => {
   );
 };
 
-const MANAGE_ROLES = ['BOD', 'ADMIN', 'PM'];
+const MANAGE_ROLES = ['BOD', 'ADMIN', 'PM', 'ACCOUNT'];
 
 const CommentsSection = ({ announcementId, currentUser }) => {
   const { data: comments = [], isLoading } = useGetAnnouncementCommentsQuery(announcementId, { skip: !announcementId });

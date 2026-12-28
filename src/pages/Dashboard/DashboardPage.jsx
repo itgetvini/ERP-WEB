@@ -117,7 +117,7 @@ export const DashboardPage = () => {
     const currentUserId = getCurrentUserId(user);
     const userRole = user?.role || user?.account?.role;
     const isAdminOrBod = userRole === 'ADMIN' || userRole === 'BOD';
-    const isPM = userRole === 'PM';
+    const isPM = ['PM', 'ACCOUNT'].includes(userRole);
     const isAdminSale = userRole === 'ADMIN_SALE';
     const [viewMode, setViewMode] = useState('overview'); // 'overview' | 'personal'
     const [selectedMemberId, setSelectedMemberId] = useState(null);
@@ -167,7 +167,7 @@ export const DashboardPage = () => {
 
     const isViewingMember = !isExcludedSaleRole && !!selectedMemberId;
     const isTeamLead = dashboardScope?.type === 'MANAGEMENT';
-    const isManagementOrAdmin = isAdminOrBod || userRole === 'PM';
+    const isManagementOrAdmin = isAdminOrBod || ['PM', 'ACCOUNT'].includes(userRole);
     const isAccountViewer = !isExcludedSaleRole && (Boolean(dashboardScope?.isAccountViewer) || !isManagementOrAdmin);
     const isAccountViewingMember = isViewingMember && (
         Boolean(dashboardScope?.isAccountViewingMember) || isAccountViewer

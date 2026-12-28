@@ -405,7 +405,7 @@ export const ProjectDetailPage = () => {
   const canAssignPm = !isOnHold && !isClosed && (user?.role === 'ADMIN' || user?.role === 'BOD') && !hasProjectManager;
   const canConfirmProject = !isOnHold && !isClosed && project?.status === 'PENDING_CONFIRMATION' &&
     (user?.role === 'ADMIN' || isProjectAccount);
-  const canSyncServiceJobs = !isOnHold && !isClosed && (user?.role === 'ADMIN' || user?.role === 'PM') && !isProjectLead;
+  const canSyncServiceJobs = !isOnHold && !isClosed && ['ADMIN', 'PM', 'ACCOUNT'].includes(user?.role) && !isProjectLead;
 
   const handleResume = async () => {
     try {

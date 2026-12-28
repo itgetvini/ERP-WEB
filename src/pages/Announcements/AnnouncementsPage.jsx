@@ -10,7 +10,7 @@ import { AnnouncementComposeModal } from './AnnouncementComposeModal';
 import { toast } from 'react-toastify';
 import { htmlToPlainText } from '../../utils/html';
 
-const MANAGE_ROLES = ['ADMIN', 'BOD', 'PM'];
+const MANAGE_ROLES = ['ADMIN', 'BOD', 'PM', 'ACCOUNT'];
 
 const CATEGORY_LABELS = {
   GENERAL: 'Chung',

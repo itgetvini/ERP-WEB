@@ -29,7 +29,7 @@ import { useGetMeQuery } from '../../api/auth';
 import { useGetAiDashboardQuery } from '../../api/aiDashboard';
 import { USER_ROLE } from '../../utils/enums';
 
-const MEMBER_VIEW_ROLES = ['BOD', 'ADMIN', 'PM', 'ADMIN_SALE'];
+const MEMBER_VIEW_ROLES = ['BOD', 'ADMIN', 'PM', 'ACCOUNT', 'ADMIN_SALE'];
 const currentDate = new Date();
 
 const formatNumber = (value) => new Intl.NumberFormat('vi-VN').format(Number(value || 0));

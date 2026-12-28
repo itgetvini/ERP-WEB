@@ -102,7 +102,7 @@ export const ProjectWorkingFilesSection = ({ project }) => {
 
   const workingFiles = Array.isArray(project?.workingFiles) ? project.workingFiles : [];
 
-  const canManageAll = ['BOD', 'ADMIN', 'ADMIN_SALE', 'PM'].includes(userRole);
+  const canManageAll = ['BOD', 'ADMIN', 'ADMIN_SALE', 'PM', 'ACCOUNT'].includes(userRole);
   const isTeamLead = project?.team?.teamLead?.id && isSameUser(project.team.teamLead.id, currentUserId);
 
   const canDeleteFile = (file) => {

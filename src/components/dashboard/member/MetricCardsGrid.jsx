@@ -23,7 +23,7 @@ export const MetricCardsGrid = ({
 }) => {
     const navigate = useNavigate();
     const statusCounts = member?.statusCounts || {};
-    const canViewRoleStats = ['ADMIN', 'BOD', 'PM'].includes(userRole);
+    const canViewRoleStats = ['ADMIN', 'BOD', 'PM', 'ACCOUNT'].includes(userRole);
     const roleStats = !isViewingMember && canViewRoleStats ? member?.roleStats : null;
     const selectedProject = projects.find(p => p.id === selectedProjectId);
 
