@@ -4,6 +4,8 @@ import { Users, Mail, Phone, MapPin, Plus, TrendingUp, ArrowUp, ArrowDown, Arrow
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../../components/ui/Button';
 import { useState, useMemo } from 'react';
+import { useSelector } from 'react-redux';
+import { selectCurrentUser } from '../../store/authSlice';
 import { CreateReferralPartnerModal } from './CreateReferralPartnerModal';
 import { PARTNER_TYPE_LABELS } from '../../utils/enums';
 import { useTableFeatures } from '../../hooks/useTableFeatures';
@@ -13,6 +15,8 @@ import { cn } from '../../utils/cn';
 
 export const ReferralPartnersPage = () => {
     const navigate = useNavigate();
+    const currentUser = useSelector(selectCurrentUser);
+    const canCreate = ['ADMIN', 'BOD', 'ADMIN_SALE'].includes(currentUser?.role);
     const { data: partnersData = [], isLoading } = useGetReferralPartnersQuery();
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [searchTerm, setSearchTerm] = useListSearchState('/referral-partners');
@@ -83,10 +87,12 @@ export const ReferralPartnersPage = () => {
                     <h1 className='text-3xl font-bold text-gray-900 tracking-tight'>Quản Lý Đối Tác</h1>
                     <p className="text-gray-500 text-sm mt-1">Danh sách các đối tác giới thiệu và cộng tác</p>
                 </div>
-                <Button onClick={() => setIsCreateModalOpen(true)}>
-                    <Plus className="h-4 w-4 mr-2" />
-                    Thêm Đối Tác
-                </Button>
+                {canCreate && (
+                    <Button onClick={() => setIsCreateModalOpen(true)}>
+                        <Plus className="h-4 w-4 mr-2" />
+                        Thêm Đối Tác
+                    </Button>
+                )}
             </div>
 
             <TableFilters
@@ -187,10 +193,12 @@ export const ReferralPartnersPage = () => {
                 )}
             </div>
 
-            <CreateReferralPartnerModal
-                isOpen={isCreateModalOpen}
-                onClose={() => setIsCreateModalOpen(false)}
-            />
+            {canCreate && (
+                <CreateReferralPartnerModal
+                    isOpen={isCreateModalOpen}
+                    onClose={() => setIsCreateModalOpen(false)}
+                />
+            )}
         </div>
     );
 };
