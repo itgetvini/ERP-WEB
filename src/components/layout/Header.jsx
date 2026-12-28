@@ -1,4 +1,6 @@
-import { Bell, Search, User, LogOut, Check, Clock, ChevronRight, Menu, Newspaper } from 'lucide-react';
+import { Bell, Search, User, LogOut, Check, Clock, ChevronRight, Menu, Newspaper, Coins } from 'lucide-react';
+import { useGetMeQuery } from '../../api/auth';
+import { formatVinicoin } from '../../utils/vinicoin';
 import { useSelector, useDispatch } from 'react-redux';
 import { useNavigate, Link } from 'react-router-dom';
 import { useState, useMemo, memo } from 'react';
@@ -16,10 +18,13 @@ import { api } from '../../store/api';
 
 const HeaderComponent = ({ isSidebarCollapsed, setIsSidebarCollapsed }) => {
   const user = useSelector(selectCurrentUser);
+  const { data: meData } = useGetMeQuery(undefined, { skip: !user });
+  const profile = meData || user;
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const [showNotifications, setShowNotifications] = useState(false);
   const [showNews, setShowNews] = useState(false);
+  const [showVinicoin, setShowVinicoin] = useState(false);
 
   const { data: notifications = [] } = useGetMyNotificationsQuery();
   const [markAsRead] = useMarkAsReadMutation();
@@ -105,6 +110,70 @@ const HeaderComponent = ({ isSidebarCollapsed, setIsSidebarCollapsed }) => {
       </div>
 
       <div className="flex items-center space-x-4">
+        {/* Vinicoin Balance Pill */}
+        <div
+          className="relative"
+          onMouseEnter={() => setShowVinicoin(true)}
+          onMouseLeave={() => setShowVinicoin(false)}
+        >
+          <button
+            type="button"
+            onClick={() => setShowVinicoin((prev) => !prev)}
+            className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50/90 px-3 py-1.5 text-amber-800 hover:bg-amber-100/80 transition-all"
+            title="Số dư Vinicoin hiện có"
+          >
+            <Coins className="h-4 w-4 text-[#F38820]" />
+            <span className="text-xs font-black tracking-tight">
+              {formatVinicoin(profile?.vinicoin ?? 0)} VC
+            </span>
+          </button>
+
+          <AnimatePresence>
+            {showVinicoin && (
+              <motion.div
+                initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                transition={{ duration: 0.18, ease: "easeOut" }}
+                className="absolute right-0 mt-1 w-64 bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden"
+              >
+                <div className="p-4 bg-gradient-to-br from-amber-400 to-[#F38820] text-white">
+                  <p className="text-[10px] font-black uppercase tracking-widest text-white/80">
+                    Vinicoin hiện đang có
+                  </p>
+                  <p className="mt-1 text-2xl font-black">
+                    {formatVinicoin(profile?.vinicoin ?? 0)} VC
+                  </p>
+                </div>
+                <div className="p-3 space-y-2 text-xs">
+                  <div className="flex items-center justify-between rounded-xl bg-gray-50 px-3 py-2">
+                    <span className="font-medium text-gray-500">Tổng tích lũy</span>
+                    <span className="font-bold text-gray-900">
+                      {formatVinicoin(profile?.vinicoinTotal ?? 0)} VC
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between rounded-xl bg-gray-50 px-3 py-2">
+                    <span className="font-medium text-gray-500">Đã sử dụng / rút</span>
+                    <span className="font-bold text-gray-900">
+                      {formatVinicoin(profile?.vinicoinWithdrawn ?? 0)} VC
+                    </span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowVinicoin(false);
+                    navigate('/me');
+                  }}
+                  className="w-full p-2.5 text-xs font-black text-[#F38820] hover:bg-orange-50 transition-all border-t border-gray-100 flex items-center justify-center gap-1 uppercase"
+                >
+                  Xem hồ sơ cá nhân <ChevronRight className="w-4 h-4" />
+                </button>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+
         <div
           className="relative"
           onMouseEnter={() => setShowNews(true)}

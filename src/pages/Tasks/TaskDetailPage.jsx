@@ -1,5 +1,6 @@
 import { useLocation, useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Edit, Calendar, User, Users, UserPlus, FileText, CheckCircle2, Clock, AlertCircle, Upload, Link as LinkIcon, X, ListChecks, Bell, History, MessageSquare, Paperclip, Plus, Play, Send } from 'lucide-react';
+import { ArrowLeft, Edit, Calendar, User, Users, UserPlus, FileText, CheckCircle2, Clock, AlertCircle, Upload, Link as LinkIcon, X, ListChecks, Bell, History, MessageSquare, Paperclip, Plus, Play, Send, Coins } from 'lucide-react';
+import { getTaskVinicoin, formatVinicoin } from '../../utils/vinicoin';
 import { useGetTaskQuery, useSubmitTaskResultMutation, useSubmitTaskResultFileMutation, useSubmitTaskResultForReviewMutation, useRequestReworkMutation, useApproveByCustomerMutation, useRequestSupportMutation, useRespondToSupportMutation, useReturnSupportMutation, useRequestReturnSupportMutation, useSendTaskReminderMutation, useUpdateTaskMutation, useStartTaskMutation } from '../../api/tasks';
 import { useGetTaskReviewsQuery } from '../../api/taskReviews';
 import { useGetTaskResultCheckQuery } from '../../api/taskResultChecks';
@@ -520,6 +521,24 @@ export const TaskDetailPage = () => {
                     <div className="flex flex-wrap items-center gap-4">
                         <h1 className="text-3xl font-extrabold text-gray-900 tracking-tight">{getTaskDisplayName(task)}</h1>
                         {getStatusBadge(task.status)}
+                        {(() => {
+                            const vc = getTaskVinicoin(task);
+                            if (vc <= 0) return null;
+                            const isAccepted = task.status === 'ACCEPTED';
+                            return (
+                                <span
+                                    title={isAccepted ? 'Đã nhận Vinicoin' : 'Vinicoin dự kiến khi nghiệm thu'}
+                                    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold ${
+                                        isAccepted
+                                            ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                                            : 'border-amber-200 bg-amber-50 text-amber-700'
+                                    }`}
+                                >
+                                    <Coins className="h-3.5 w-3.5" />
+                                    +{formatVinicoin(vc)} VC ({isAccepted ? 'Đã nhận' : 'Dự kiến'})
+                                </span>
+                            );
+                        })()}
                         {task.isExtra && (
                             <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold uppercase text-amber-700 ring-1 ring-amber-300">
                                 Phát sinh

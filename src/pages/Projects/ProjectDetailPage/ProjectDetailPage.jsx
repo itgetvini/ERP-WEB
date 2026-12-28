@@ -28,6 +28,7 @@ import {
 import { useGetUsersQuery } from '../../../api/users';
 import { TaskStatistics } from './TaskStatistics';
 import { TaskTable } from './TaskTable';
+import { MyTasksVinicoinSummary } from '../../../components/projects/MyTasksVinicoinSummary';
 import { ProjectInfo } from './ProjectInfo';
 import { ContractInfo } from './ContractInfo';
 import { TeamInfo } from './TeamInfo';
@@ -828,6 +829,7 @@ export const ProjectDetailPage = () => {
 
       {activeTab === 'MY_TASKS' && (
         <div className="space-y-8">
+          <MyTasksVinicoinSummary tasks={myTasks} currentUserId={currentUserId} />
           <TaskStatistics tasks={myTasks} personalView />
           <TaskTable
             tasks={myTasks}

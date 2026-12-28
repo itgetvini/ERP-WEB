@@ -1,6 +1,7 @@
 import { memo, useCallback } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Calendar, User, Briefcase, ChevronRight, Clock, AlertCircle, ArrowUp, ArrowDown, ArrowUpDown } from 'lucide-react';
+import { Calendar, User, Briefcase, ChevronRight, Clock, AlertCircle, ArrowUp, ArrowDown, ArrowUpDown, Coins } from 'lucide-react';
+import { getTaskVinicoin, formatVinicoin } from '../../utils/vinicoin';
 import { cn } from '../../utils/cn';
 import { PROJECT_MANAGEMENT_ROLES, TASK_STATUS_LABELS, TASK_STATUS_COLORS } from '../../utils/enums';
 import { useTableFeatures } from '../../hooks/useTableFeatures';
@@ -73,6 +74,29 @@ const GlobalTaskRow = memo(({
                     <span>{formatDateTime(task.actualEndDate) || '---'}</span>
                 </div>
             </td>}
+            <td className="px-6 py-4 text-right whitespace-nowrap">
+                {(() => {
+                    const vc = getTaskVinicoin(task);
+                    if (vc <= 0) {
+                        return <span className="text-xs text-gray-400">---</span>;
+                    }
+                    const isAccepted = task.status === 'ACCEPTED';
+                    return (
+                        <span
+                            title={isAccepted ? 'Đã nhận Vinicoin' : 'Vinicoin dự kiến khi nghiệm thu'}
+                            className={cn(
+                                'inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-bold',
+                                isAccepted
+                                    ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                                    : 'border-amber-200 bg-amber-50 text-amber-700'
+                            )}
+                        >
+                            <Coins className="h-3.5 w-3.5" />
+                            +{formatVinicoin(vc)} VC
+                        </span>
+                    );
+                })()}
+            </td>
             <td className="px-6 py-4 text-center whitespace-nowrap min-w-[170px]">
                 <span className={cn(
                     "px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border whitespace-nowrap inline-flex items-center justify-center shrink-0 shadow-2xs",
@@ -183,6 +207,7 @@ export const GlobalTaskTable = ({
                             {!compact && renderSortableHeader('Phân công', 'assignee.fullName', 'left', 'min-w-[170px]')}
                             {renderSortableHeader('Thời hạn', 'plannedEndDate', 'left', 'min-w-[210px]')}
                             {compact && renderSortableHeader('Ngày hoàn thành', 'actualEndDate', 'left', 'min-w-[200px]')}
+                            <th className="px-6 py-4 font-semibold text-gray-500 uppercase tracking-wider text-xs text-right whitespace-nowrap min-w-[130px]">Vinicoin</th>
                             {renderSortableHeader('Trạng thái', 'status', 'center', 'min-w-[170px]')}
                             {!compact && <th className="px-6 py-4 font-semibold text-gray-500 uppercase tracking-wider text-xs text-right whitespace-nowrap min-w-[130px]">Hành động</th>}
                         </tr>
@@ -200,7 +225,7 @@ export const GlobalTaskTable = ({
                             ))
                         ) : (
                             <tr>
-                                <td colSpan={compact ? 7 : 8} className="px-6 py-20 text-center">
+                                <td colSpan={compact ? 8 : 9} className="px-6 py-20 text-center">
                                     <div className="flex flex-col items-center gap-3">
                                         <Clock className="w-12 h-12 text-gray-200" />
                                         <p className="text-gray-400 font-medium">Không tìm thấy công việc nào phù hợp</p>

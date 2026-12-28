@@ -1,6 +1,7 @@
 import { useState, useMemo, useEffect, Fragment, useRef } from 'react';
 import Select from 'react-select';
-import { Calendar, Users, FileText, Search, UserPlus, UserMinus, Plus, AlertCircle, ChevronRight, ChevronDown, Play, X, Clock, Archive } from 'lucide-react';
+import { Calendar, Users, FileText, Search, UserPlus, UserMinus, Plus, AlertCircle, ChevronRight, ChevronDown, Play, X, Clock, Archive, Coins } from 'lucide-react';
+import { getTaskVinicoin, formatVinicoin } from '../../../utils/vinicoin';
 import { TaskAssignModal } from './TaskAssignModal';
 import { AddProjectServiceModal } from './AddProjectServiceModal';
 import { useNavigate } from 'react-router-dom';
@@ -1099,6 +1100,7 @@ export const TaskTable = ({
                                 {renderHeader('Thời hạn')}
                                 {!isPersonalView && renderHeader('Bên thực hiện')}
                                 {!isPersonalView && renderHeader('Người thực hiện', 'center')}
+                                {renderHeader('Vinicoin', 'right')}
                                 {renderHeader('Trạng thái', 'center')}
                                 <th className="px-6 py-4 font-medium text-center">Hành động</th>
                             </tr>
@@ -1137,7 +1139,7 @@ export const TaskTable = ({
                                                     />
                                                 </td>
                                                 <td
-                                                    colSpan={isPersonalView ? 5 : 7}
+                                                    colSpan={isPersonalView ? 6 : 8}
                                                     className="px-6 py-3 font-bold text-gray-800 cursor-pointer"
                                                     onClick={() => toggleGroup(group.job.id)}
                                                 >
@@ -1228,6 +1230,29 @@ export const TaskTable = ({
                                                             <span className="font-medium text-gray-700">{task.assignee?.fullName || task.vendorId || '---'}</span>
                                                         </td>
                                                     )}
+                                                    <td className="px-6 py-4 text-right whitespace-nowrap">
+                                                        {(() => {
+                                                            const vc = getTaskVinicoin(task);
+                                                            if (vc <= 0) {
+                                                                return <span className="text-xs text-gray-400">---</span>;
+                                                            }
+                                                            const isAccepted = task.status === 'ACCEPTED';
+                                                            return (
+                                                                <span
+                                                                    title={isAccepted ? 'Đã nhận Vinicoin' : 'Vinicoin dự kiến khi nghiệm thu'}
+                                                                    className={cn(
+                                                                        'inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-bold',
+                                                                        isAccepted
+                                                                            ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                                                                            : 'border-amber-200 bg-amber-50 text-amber-700'
+                                                                    )}
+                                                                >
+                                                                    <Coins className="h-3.5 w-3.5" />
+                                                                    +{formatVinicoin(vc)} VC
+                                                                </span>
+                                                            );
+                                                        })()}
+                                                    </td>
                                                     <td className="px-3 py-2 text-center w-fit">
                                                         {getStatusBadge(task.status)}
                                                     </td>
@@ -1419,7 +1444,7 @@ export const TaskTable = ({
                                 })
                             ) : (
                                 <tr>
-                                    <td colSpan={isPersonalView ? 6 : 8} className="px-6 py-10 text-center text-gray-400 italic">
+                                    <td colSpan={isPersonalView ? 7 : 9} className="px-6 py-10 text-center text-gray-400 italic">
                                         {emptyMessage}
                                     </td>
                                 </tr>
