@@ -2,6 +2,9 @@
   "name": "getvini-erp",
   "main": "src/worker.js",
   "compatibility_date": "2025-01-01",
+  "build": {
+    "command": "npm run build"
+  },
   "vars": {
     "VITE_API_URL": "https://erp-be-frm4.onrender.com"
   },
@@ -16,9 +19,6 @@
       "enabled": true,
       "head_sampling_rate": 1,
       "persist": true
-    },
-    "issue_detection": {
-      "enabled": false
     }
   },
   "assets": {
