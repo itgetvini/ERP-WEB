@@ -296,11 +296,11 @@ export const QuotationServicePricingTable = ({
           <thead><tr className="border-b border-gray-200 bg-gray-50">
             <th className="sticky left-0 z-10 w-[250px] border-r border-gray-100 bg-gray-50 px-4 py-3 text-left text-sm font-semibold text-gray-700">Hạng mục</th>
             <th className="w-[100px] px-4 py-3 text-center text-sm font-semibold text-gray-700">Số lượng</th>
-            <th className="w-[120px] px-4 py-3 text-right text-sm font-semibold text-gray-700">Giá vốn (gồm ngân sách)</th>
+            <th className="w-[120px] px-4 py-3 text-right text-sm font-semibold text-gray-700">Đơn giá vốn (gồm ngân sách)</th>
             <th className="w-[150px] px-4 py-3 text-right text-sm font-semibold text-gray-700">Ngân sách</th>
-            {!customOnly && <th className="w-[150px] px-4 py-3 text-right text-sm font-semibold text-gray-700">Giá bán tối thiểu</th>}
-            {!customOnly && <th className="w-[150px] px-4 py-3 text-right text-sm font-semibold text-gray-700">Giá bán đề xuất</th>}
-            {priceType === 'custom' && <th className="w-[180px] px-4 py-3 text-right text-sm font-semibold text-gray-700">Giá bán tùy chỉnh</th>}
+            {!customOnly && <th className="w-[150px] px-4 py-3 text-right text-sm font-semibold text-gray-700">Đơn giá tối thiểu</th>}
+            {!customOnly && <th className="w-[150px] px-4 py-3 text-right text-sm font-semibold text-gray-700">Đơn giá đề xuất</th>}
+            {priceType === 'custom' && <th className="w-[180px] px-4 py-3 text-right text-sm font-semibold text-gray-700">Đơn giá tùy chỉnh</th>}
             <th className="w-[150px] px-4 py-3 text-right text-sm font-semibold text-gray-700">Tỉ suất lợi nhuận</th>
             <th className="w-[120px] px-4 py-3 text-right text-sm font-semibold text-gray-700">VAT (8%)</th>
             <th className="w-[150px] px-4 py-3 text-right text-sm font-semibold text-gray-700">Thành tiền</th>
@@ -431,7 +431,7 @@ export const QuotationServicePricingTable = ({
                       </td>
                       {!customOnly && <><td className="px-4 py-2 text-right text-sm text-gray-600">{formatNumber(item.minPrice * norm)}</td><td className="px-4 py-2 text-right text-sm text-gray-600">{formatNumber(item.recommendedPrice * norm)}</td></>}
                       {priceType === 'custom' && <td className="px-4 py-1.5">{canEditPrices ? <input type="text" aria-label={`Giá tùy chỉnh ${item.serviceName}`} value={formatNumber(item.customPrice * norm)} onChange={(event) => handleCustomPriceChange(item.originalIndex, event.target.value)} className="w-full rounded border border-gray-300 px-2 py-1 text-right text-sm" /> : <div className="text-right text-sm">{formatNumber(item.customPrice * norm)}</div>}</td>}
-                      <td className="px-4 py-2 text-right text-sm"><ProfitMargin sellingPrice={item.selectedPrice} costPrice={item.costPrice} budget={item.budget} /></td><td className="px-4 py-2 text-right text-sm">{formatNumber(item.selectedPrice * norm * 0.08)}</td><td className="px-4 py-2 text-right text-sm font-semibold">{formatNumber(item.selectedPrice * norm * 1.08)}</td>{showActions && <td />}
+                      <td className="px-4 py-2 text-right text-sm"><ProfitMargin sellingPrice={item.selectedPrice} costPrice={item.costPrice} budget={item.budget} /></td><td className="px-4 py-2 text-right text-sm">{formatNumber(item.selectedPrice * norm * pkg.quantity * 0.08)}</td><td className="px-4 py-2 text-right text-sm font-semibold">{formatNumber(item.selectedPrice * norm * pkg.quantity * 1.08)}</td>{showActions && <td />}
                     </tr>
                     {serviceOpen && renderJobRows(item, serviceKey, true)}
                   </Fragment>;
