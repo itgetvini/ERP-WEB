@@ -3,7 +3,7 @@
   "main": "src/worker.js",
   "compatibility_date": "2025-01-01",
   "vars": {
-    "VITE_API_URL": "https://erp-z63c.onrender.com"
+    "VITE_API_URL": "https://erp-be-frm4.onrender.com"
   },
   "observability": {
     "logs": {
