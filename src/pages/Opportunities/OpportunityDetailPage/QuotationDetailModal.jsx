@@ -16,6 +16,7 @@ import {
   useGetQuotationQuery,
   useRejectQuotationMutation
 } from '../../../api/quotations';
+import { useGetServicesQuery } from '../../../api/services';
 import {
   calculateProfitMargin,
   normalizeServiceJobs,
@@ -40,6 +41,11 @@ export const QuotationDetailModal = ({
   const { data: quotation, isLoading, error } = useGetQuotationQuery(quotationId, {
     skip: !isOpen || !quotationId
   });
+  const { data: servicesResponse } = useGetServicesQuery({}, { skip: !isOpen });
+  const servicesById = useMemo(() => {
+    const services = Array.isArray(servicesResponse) ? servicesResponse : (servicesResponse?.data || []);
+    return new Map(services.map((service) => [String(service.id), service]));
+  }, [servicesResponse]);
   const [approveQuotation, { isLoading: isApproving }] = useApproveQuotationMutation();
   const [rejectQuotation, { isLoading: isRejecting }] = useRejectQuotationMutation();
 
@@ -72,6 +78,7 @@ export const QuotationDetailModal = ({
     return {
       key: detail.id || `${detail.servicePackageId || 'standalone'}-${serviceId || index}-${index}`,
       serviceId,
+      isBudget: detail.service?.isBudget ?? opportunityService?.service?.isBudget,
       opportunityServiceId: detail.opportunityServiceId || detail.opportunityService?.id || opportunityService?.id,
       serviceName: detail.name || detail.service?.name || 'Dịch vụ',
       description: detail.description,
@@ -210,6 +217,7 @@ export const QuotationDetailModal = ({
                   items={pricingItems}
                   priceType="custom"
                   vatRate={resolveVatRate(quotation)}
+                  servicesById={servicesById}
                   mode="readonly"
                   showServiceDescriptions
                   emptyMessage="Báo giá chưa có dịch vụ."

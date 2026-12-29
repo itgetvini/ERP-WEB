@@ -435,6 +435,10 @@ export const QuotationServicePricingTable = ({
                               {formatNumber(item.budget || 0)} đ
                             </div>
                           )
+                        ) : hasBudgetInput ? (
+                          <div className="text-right text-sm font-bold text-gray-900" title={budgetLockedMessage}>
+                            {formatNumber(item.budget)} đ
+                          </div>
                         ) : (
                           <div className="text-center text-xs text-gray-300 font-medium" title="Dịch vụ không cấu hình ngân sách">—</div>
                         )}
@@ -492,6 +496,10 @@ export const QuotationServicePricingTable = ({
                             {formatNumber(item.budget || 0)} đ
                           </div>
                         )
+                      ) : hasBudgetInput ? (
+                        <div className="text-right text-sm font-bold text-gray-900" title={budgetLockedMessage}>
+                          {formatNumber(item.budget)} đ
+                        </div>
                       ) : (
                         <div className="text-center text-xs text-gray-300 font-medium" title="Dịch vụ không cấu hình ngân sách">—</div>
                       )}
