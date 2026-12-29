@@ -13,6 +13,7 @@ import { useGetServicesQuery } from '../../../api/services';
 import { useGetServicePackagesQuery } from '../../../api/servicePackages';
 import { useCreateProjectServiceAddendumMutation } from '../../../api/projects';
 import { formatNumber } from '../../../utils/format';
+import { resolveVatRate } from '../../../utils/vat';
 import { getInitialCustomPrice, toServiceAddendumPricingItem, validateNewServiceBudget } from '../../../utils/serviceAddendumBudget';
 import { QuotationServicePricingTable, normalizeServiceJobs } from '../../../components/quotations/QuotationServicePricingTable';
 
@@ -325,6 +326,7 @@ export const AddProjectServiceModal = ({ isOpen, onClose, project, isClosed: pro
                 <QuotationServicePricingTable
                   items={pricingItems} setItems={setPricingItems}
                   priceType="custom" customOnly servicesById={servicesById}
+                  vatRate={resolveVatRate(project?.contract)}
                   mode="edit" disabled={isCreating || isClosed || isOnHold}
                   emptyMessage="Chưa chọn dịch vụ bổ sung."
                 />

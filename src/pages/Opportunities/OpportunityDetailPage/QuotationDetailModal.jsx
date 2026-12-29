@@ -24,6 +24,7 @@ import {
 } from '../../../components/quotations/QuotationServicePricingTable';
 import { getFilePreviewUrl } from '../../../utils/cloudinary';
 import { formatNumber } from '../../../utils/format';
+import { resolveVatRate } from '../../../utils/vat';
 import { QuotationExportModal } from './QuotationExportModal';
 
 export const QuotationDetailModal = ({
@@ -208,6 +209,7 @@ export const QuotationDetailModal = ({
                 <QuotationServicePricingTable
                   items={pricingItems}
                   priceType="custom"
+                  vatRate={resolveVatRate(quotation)}
                   mode="readonly"
                   showServiceDescriptions
                   emptyMessage="Báo giá chưa có dịch vụ."

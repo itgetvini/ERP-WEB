@@ -1033,6 +1033,7 @@ const ServiceAddendumDetailModal = ({
                         setItems={(update) => { onDirty(); setPricingItems(update); }}
                         priceType={priceType}
                         setPriceType={setPriceType}
+                        vatRate={resolveVatRate(addendum)}
                         servicesById={servicesById}
                         mode={canEditPrices ? 'review' : 'readonly'}
                         disabled={isMutating}
