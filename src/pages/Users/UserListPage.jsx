@@ -1,10 +1,11 @@
 import { useListSearchState } from '../../hooks/useListSearchState';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Users, Search, ChevronRight, Mail, Phone, Shield, Plus, LayoutGrid, List } from 'lucide-react';
+import { Users, Search, ChevronRight, Mail, Phone, Shield, Plus, LayoutGrid, List, KeyRound } from 'lucide-react';
 import { useGetUsersQuery } from '../../api/users';
 import { useGetMeQuery } from '../../api/auth';
 import { AddUserModal } from './AddUserModal';
+import { ResetPasswordModal } from '../../components/users/ResetPasswordModal';
 import { USER_ROLE, USER_ROLE_COLORS, USER_ROLE_OPTIONS } from '../../utils/enums';
 
 const UserAvatar = ({ user, size = 'md' }) => {
@@ -37,12 +38,14 @@ export const UserListPage = () => {
     const [roleFilter, setRoleFilter] = useState('ALL');
     const [statusFilter, setStatusFilter] = useState('ALL');
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+    const [resetTargetUser, setResetTargetUser] = useState(null);
     const [viewMode, setViewMode] = useState('list'); // 'grid' | 'list'
 
     const { data: users = [], isLoading, error } = useGetUsersQuery();
     const { data: currentUser } = useGetMeQuery();
 
     const canAddUser = currentUser?.role === 'BOD' || currentUser?.role === 'ADMIN';
+    const isAdmin = currentUser?.role === 'ADMIN';
 
     const isUserInactive = (user) => Boolean(user?.isLocked || user?.account?.isActive === false);
 
@@ -209,6 +212,19 @@ export const UserListPage = () => {
                                 <span className="text-xs text-blue-600 font-bold flex items-center gap-1 group-hover:translate-x-1 transition-transform">
                                     Xem chi tiết <ChevronRight className="w-3 h-3" />
                                 </span>
+                                {isAdmin && user.id !== currentUser?.id && (user?.account?.id || user?.accounts?.[0]?.id) && (
+                                    <button
+                                        type="button"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            setResetTargetUser(user);
+                                        }}
+                                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-orange-50 text-[#F38820] hover:bg-orange-100 border border-orange-200 transition-colors cursor-pointer"
+                                    >
+                                        <KeyRound className="w-3 h-3" />
+                                        <span>Đặt lại MK</span>
+                                    </button>
+                                )}
                             </div>
                         </div>
                     );
@@ -272,9 +288,24 @@ export const UserListPage = () => {
                                             </div>
                                         </td>
                                         <td className="px-6 py-4 text-right">
-                                            <span className="inline-flex items-center gap-1 text-xs text-blue-600 font-bold group-hover:translate-x-1 transition-transform">
-                                                Xem <ChevronRight className="w-4 h-4" />
-                                            </span>
+                                            <div className="inline-flex items-center gap-3">
+                                                {isAdmin && user.id !== currentUser?.id && (user?.account?.id || user?.accounts?.[0]?.id) && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            setResetTargetUser(user);
+                                                        }}
+                                                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-orange-50 text-[#F38820] hover:bg-orange-100 border border-orange-200 transition-colors cursor-pointer"
+                                                    >
+                                                        <KeyRound className="w-3 h-3" />
+                                                        <span>Đặt lại MK</span>
+                                                    </button>
+                                                )}
+                                                <span className="inline-flex items-center gap-1 text-xs text-blue-600 font-bold group-hover:translate-x-1 transition-transform">
+                                                    Xem <ChevronRight className="w-4 h-4" />
+                                                </span>
+                                            </div>
                                         </td>
                                     </tr>
                                     );
@@ -301,6 +332,12 @@ export const UserListPage = () => {
             <AddUserModal
                 isOpen={isAddModalOpen}
                 onClose={() => setIsAddModalOpen(false)}
+            />
+
+            <ResetPasswordModal
+                isOpen={Boolean(resetTargetUser)}
+                user={resetTargetUser}
+                onClose={() => setResetTargetUser(null)}
             />
         </div>
     );

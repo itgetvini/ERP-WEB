@@ -6,10 +6,11 @@ import { uploadToCloudinary } from '../../utils/cloudinary';
 import { toast } from 'react-toastify';
 import { UserTasksSection } from '../../components/users/UserTasksSection';
 import { DocumentPreviewModal } from '../../components/common/DocumentPreviewModal';
+import { ResetPasswordModal } from '../../components/users/ResetPasswordModal';
 import {
     X, Upload, FileText, Download, Eye, Loader2,
     ArrowLeft, CheckCircle, Mail, Phone, User,
-    Link2, ExternalLink, Calendar, MessageSquare, Power, RotateCcw, Shield
+    Link2, ExternalLink, Calendar, MessageSquare, Power, RotateCcw, Shield, KeyRound
 } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import { formatDateToDDMMYYYY } from '../../utils/format';
@@ -45,6 +46,7 @@ export const UserDetailPage = () => {
     const [updateUserLaborContracts, { isLoading: isSavingContracts }] = useUpdateUserLaborContractsMutation();
     const [updateUser, { isLoading: isUpdatingStatus }] = useUpdateUserMutation();
     const [isStatusConfirmOpen, setIsStatusConfirmOpen] = useState(false);
+    const [isResetPasswordOpen, setIsResetPasswordOpen] = useState(false);
     const [draftRole, setDraftRole] = useState('');
 
     // Chat navigation state & actions
@@ -55,8 +57,10 @@ export const UserDetailPage = () => {
     const isSelf = currentUser?.id === user?.id;
     const isAccountInactive = user?.account?.isActive === false;
     const isUserLocked = user?.isLocked || isAccountInactive;
+    const accountId = user?.account?.id || user?.accounts?.[0]?.id;
     const canManageUserStatus = !isSelf && !user?.isLocked && (currentUser?.role === 'BOD' || currentUser?.role === 'ADMIN');
     const canChangeRole = !isSelf && !user?.isLocked && currentUser?.role === 'ADMIN';
+    const canResetPassword = !isSelf && Boolean(accountId) && currentUser?.role === 'ADMIN';
     const currentRole = user?.account?.role || '';
     const effectiveRole = draftRole || currentRole;
     const hasRoleChange = Boolean(canChangeRole && effectiveRole && effectiveRole !== currentRole);
@@ -418,6 +422,16 @@ export const UserDetailPage = () => {
                                             </div>
                                         </div>
                                     )}
+                                    {canResetPassword && (
+                                        <button
+                                            type="button"
+                                            onClick={() => setIsResetPasswordOpen(true)}
+                                            className="w-full py-2.5 px-4 rounded-2xl text-xs font-bold flex items-center justify-center gap-2 bg-orange-50 hover:bg-orange-100 text-[#F38820] border border-orange-200 transition-colors cursor-pointer"
+                                        >
+                                            <KeyRound className="w-4 h-4" />
+                                            <span>Đặt lại mật khẩu</span>
+                                        </button>
+                                    )}
                                     {user.portfolioUrl && (
                                         <a href={user.portfolioUrl} target="_blank" rel="noreferrer"
                                             className="flex items-center gap-3 text-sm text-blue-600 bg-blue-50 p-3 rounded-2xl hover:bg-blue-100 transition-colors">
@@ -639,6 +653,12 @@ export const UserDetailPage = () => {
                     </div>
                 </div>
             )}
+
+            <ResetPasswordModal
+                isOpen={isResetPasswordOpen}
+                user={user}
+                onClose={() => setIsResetPasswordOpen(false)}
+            />
         </div>
     );
 };

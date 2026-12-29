@@ -78,6 +78,14 @@ export const usersApi = api.injectEndpoints({
         { type: 'Users', id: 'LIST' },
       ],
     }),
+    resetUserPassword: builder.mutation({
+      query: ({ accountId, newPassword, idempotencyKey }) => ({
+        url: `/accounts/${accountId}/reset-password`,
+        method: 'PUT',
+        body: { newPassword },
+        headers: idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : undefined,
+      }),
+    }),
   }),
 });
 
@@ -90,4 +98,5 @@ export const {
   useUpdateUserRoleMutation,
   useUpdateUserLaborContractsMutation,
   useUpdateUserProfileMutation,
+  useResetUserPasswordMutation,
 } = usersApi;
