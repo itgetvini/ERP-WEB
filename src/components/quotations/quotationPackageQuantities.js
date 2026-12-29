@@ -13,7 +13,17 @@ export function getQuotationPackageKey(item) {
 }
 
 export function hasInvalidPackageQuantities(items) {
-  return items.some((item) => item.normInput !== undefined || item.packageQuantityInput !== undefined);
+  return items.some((item) => item.normInput !== undefined || item.packageQuantityInput !== undefined || item.quantityInput !== undefined);
+}
+
+export function updateStandaloneServiceQuantity(items, index, value) {
+  const quantity = parseQuantity(value);
+  return items.map((row, rowIndex) => {
+    if (rowIndex !== index) return row;
+    return quantity !== null
+      ? { ...row, quantity, quantityInput: undefined }
+      : { ...row, quantityInput: value };
+  });
 }
 
 export function updateQuotationPackageQuantity(items, packageKey, value) {

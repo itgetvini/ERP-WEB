@@ -4,7 +4,7 @@ import { ChevronDown, ChevronUp, Coins, Trash2 } from 'lucide-react';
 import { formatNumber, parseNumber } from '../../utils/format';
 import { getDefaultVatRate, resolveVatRate } from '../../utils/vat';
 import { canEditServiceBudget, isServiceBudgetEligible, budgetLockedMessage } from './serviceBudget';
-import { getQuotationPackageKey, updateQuotationPackageQuantity, updateQuotationPackageServiceQuantity } from './quotationPackageQuantities';
+import { getQuotationPackageKey, updateQuotationPackageQuantity, updateQuotationPackageServiceQuantity, updateStandaloneServiceQuantity } from './quotationPackageQuantities';
 
 export const normalizeServiceJobs = (jobs = []) => jobs.map((serviceJob) => {
   const job = serviceJob.job || serviceJob;
@@ -187,8 +187,10 @@ export const QuotationServicePricingTable = ({
     const enteredPrice = parseNumber(value);
     setItems((previous) => previous.map((item, itemIndex) => {
       if (itemIndex !== index) return item;
-      const norm = item.packageName !== 'STANDALONE' ? Number(item.norm || 1) : 1;
-      const customPrice = enteredPrice / norm;
+      const multiplier = item.packageName !== 'STANDALONE'
+        ? Number(item.norm || 1)
+        : Number(item.quantity || 1);
+      const customPrice = enteredPrice / (multiplier || 1);
       return {
         ...item,
         customPrice,
@@ -269,10 +271,7 @@ export const QuotationServicePricingTable = ({
   };
 
   const handleStandaloneQuantityChange = (index, value) => {
-    const quantity = parseInt(value, 10) || 1;
-    setItems((previous) => previous.map((item, itemIndex) => itemIndex === index
-      ? { ...item, quantity }
-      : item));
+    setItems((previous) => updateStandaloneServiceQuantity(previous, index, value));
   };
 
   const renderJobRows = (item, serviceKey, packageItem = false) => item.jobs.map((job, jobIndex) => (
@@ -455,10 +454,12 @@ export const QuotationServicePricingTable = ({
             {displayGroups.standalone.length > 0 && <>
               <tr className="border-b border-gray-200 bg-gray-100"><td colSpan={columnCount} className="px-4 py-2 text-[10px] font-black uppercase tracking-widest text-gray-500">Dịch vụ lẻ</td></tr>
               {displayGroups.standalone.map((item) => {
+                const qty = Number(item.quantity || 1);
                 const serviceKey = `standalone:${item.key || item.serviceId}:${item.originalIndex}`;
                 const serviceOpen = Boolean(expandedRows.services[serviceKey]);
                 const isBudgetAllowed = isServiceBudgetEligible(item, servicesById);
                 const hasBudgetInput = Number(item.budget || 0) > 0;
+                const standaloneCustomPrice = Math.round(new Decimal(item.customPrice || 0).mul(qty).toNumber());
                 return <Fragment key={serviceKey}>
                   <tr className="border-b border-gray-100 hover:bg-gray-50">
                     <td className="sticky left-0 z-10 border-r border-gray-100 bg-white px-4 py-3 text-sm">
@@ -478,8 +479,27 @@ export const QuotationServicePricingTable = ({
                       </div>
                       {renderServiceDescription(item)}
                     </td>
-                    <td className="px-2 py-2 text-center">{canEditStructure ? <div className="flex items-center justify-center gap-1"><input type="number" min="1" value={item.quantity} onChange={(event) => handleStandaloneQuantityChange(item.originalIndex, event.target.value)} className="w-10 rounded border border-gray-300 py-1 text-center text-sm" /><span className="text-[10px] font-bold uppercase text-gray-400">{item.unit}</span></div> : <span className="font-bold">{item.quantity} {item.unit}</span>}</td>
-                    <td className="px-4 py-3 text-right text-sm">{formatNumber(getEffectiveCostPrice(item))}</td>
+                    <td className="px-2 py-2 text-center">
+                      {canEditStructure ? (
+                        <>
+                          <div className="flex items-center justify-center gap-1">
+                            <input
+                              type="number"
+                              min="1"
+                              step="1"
+                              aria-label={`Số lượng ${item.serviceName}`}
+                              aria-invalid={item.quantityInput !== undefined}
+                              value={item.quantityInput ?? item.quantity}
+                              onChange={(event) => handleStandaloneQuantityChange(item.originalIndex, event.target.value)}
+                              className="w-16 rounded border border-gray-300 py-1 text-center text-sm aria-invalid:border-red-500"
+                            />
+                            <span className="text-[10px] font-bold uppercase text-gray-400">{item.unit}</span>
+                          </div>
+                          {item.quantityInput !== undefined && <p className="mt-1 text-xs text-red-600" role="alert">Nhập số nguyên dương hợp lệ.</p>}
+                        </>
+                      ) : <span className="font-bold">{item.quantity} {item.unit}</span>}
+                    </td>
+                    <td className="px-4 py-3 text-right text-sm">{formatNumber(new Decimal(getEffectiveCostPrice(item)).mul(qty).toNumber())}</td>
                     <td className="px-4 py-3">
                       {isBudgetAllowed ? (
                         canEditPrices ? (
@@ -504,8 +524,8 @@ export const QuotationServicePricingTable = ({
                         <div className="text-center text-xs text-gray-300 font-medium" title="Dịch vụ không cấu hình ngân sách">—</div>
                       )}
                     </td>
-                    {!customOnly && <><td className="px-4 py-3 text-right text-sm">{formatNumber(item.minPrice)}</td><td className="px-4 py-3 text-right text-sm">{formatNumber(item.recommendedPrice)}</td></>}
-                    {priceType === 'custom' && <td className="px-4 py-3">{canEditPrices ? <input type="text" aria-label={`Giá tùy chỉnh ${item.serviceName}`} value={formatNumber(item.customPrice)} onChange={(event) => handleCustomPriceChange(item.originalIndex, event.target.value)} className="w-full rounded border border-gray-300 px-2 py-1 text-right text-sm" /> : <div className="text-right text-sm">{formatNumber(item.customPrice)}</div>}</td>}
+                    {!customOnly && <><td className="px-4 py-3 text-right text-sm">{formatNumber(new Decimal(item.minPrice || 0).mul(qty).toNumber())}</td><td className="px-4 py-3 text-right text-sm">{formatNumber(new Decimal(item.recommendedPrice || 0).mul(qty).toNumber())}</td></>}
+                    {priceType === 'custom' && <td className="px-4 py-3">{canEditPrices ? <input type="text" aria-label={`Giá tùy chỉnh ${item.serviceName}`} value={formatNumber(standaloneCustomPrice)} onChange={(event) => handleCustomPriceChange(item.originalIndex, event.target.value)} className="w-full rounded border border-gray-300 px-2 py-1 text-right text-sm" /> : <div className="text-right text-sm">{formatNumber(standaloneCustomPrice)}</div>}</td>}
                     <td className="px-4 py-3 text-right text-sm"><ProfitMargin sellingPrice={item.selectedPrice} costPrice={item.costPrice} budget={item.budget} /></td><td className="px-4 py-3 text-right text-sm">{formatNumber(item.selectedPrice * item.quantity * vatRateDecimal)}</td><td className="px-4 py-3 text-right text-sm font-bold">{formatNumber(item.selectedPrice * item.quantity * grossMultiplier)}</td>
                     {showActions && <td className="px-4 py-3 text-center"><button type="button" disabled={items.length <= minimumItems} onClick={() => setItems((previous) => previous.filter((_, index) => index !== item.originalIndex))} className="rounded p-1.5 text-red-600 disabled:opacity-30"><Trash2 className="h-4 w-4" /></button></td>}
                   </tr>
