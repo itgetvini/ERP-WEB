@@ -150,7 +150,7 @@ export const useSSE = () => {
 
         toast.info(message, {
           onClick: () => {
-            if (payload.link) {
+            if (typeof payload.link === 'string' && payload.link.startsWith('/') && !payload.link.startsWith('//')) {
               navigate(payload.link);
             }
           },

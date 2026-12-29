@@ -165,9 +165,9 @@ const FileLinks = ({ files, icon: DefaultIcon, tone: defaultTone }) =>
         return (
             <a
                 key={`${f.url || f.publicId || idx}-${idx}`}
-                href={f.url}
+                href={/^https?:\/\//i.test(String(f.url || '').trim()) ? f.url.trim() : undefined}
                 target='_blank'
-                rel='noreferrer'
+                rel='noopener noreferrer'
                 className='group flex items-center gap-3 rounded-lg border border-stone-200 bg-white px-3 py-2 transition hover:border-gray-300 hover:bg-orange-50/50'
             >
                 <span className={cn('flex h-8 w-8 shrink-0 items-center justify-center rounded-md', tone)}>

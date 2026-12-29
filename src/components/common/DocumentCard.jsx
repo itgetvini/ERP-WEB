@@ -11,6 +11,7 @@ import {
   Trash2
 } from 'lucide-react';
 import { detectFileType, getFileNameFromUrl, getFileMeta, isValidFileUrl, FILE_TYPES, isGoogleUrl } from '../../utils/fileDetector';
+import { safeHref } from '../../utils/safeHref';
 import { DocumentPreviewModal } from './DocumentPreviewModal';
 
 /**
@@ -19,15 +20,16 @@ import { DocumentPreviewModal } from './DocumentPreviewModal';
  * không áp dụng được cho loại link này — chỉ mở trong tab mới khi bấm.
  */
 const LinkChip = ({ url, label, className = '' }) => {
-  if (!url) return null;
+  const safeUrl = safeHref(url);
+  if (!safeUrl) return null;
 
   return (
     <a
-      href={url}
+      href={safeUrl}
       target="_blank"
       rel="noopener noreferrer"
       className={`inline-flex items-center gap-2 px-3 py-1.5 bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-[#E2E8F0] hover:border-blue-300 rounded-lg text-xs font-medium text-slate-700 hover:text-blue-600 shadow-xs transition-all cursor-pointer w-fit group ${className}`}
-      title={url}
+      title={safeUrl}
     >
       <LinkIcon className="w-3.5 h-3.5 text-blue-600 shrink-0 group-hover:scale-110 transition-transform" />
       <span className="truncate">{label}</span>
@@ -195,7 +197,7 @@ export const DocumentCard = ({
               </span>
             ) : (
               <a
-                href={url}
+                href={safeHref(url)}
                 target="_blank"
                 rel="noopener noreferrer"
                 title={cleanFileName}
