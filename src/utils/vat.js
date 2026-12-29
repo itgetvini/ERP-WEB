@@ -1,12 +1,9 @@
 export const VAT_RATE_2026 = 8;
 export const VAT_RATE_2027 = 10;
 export const VAT_2027_EFFECTIVE_AT = new Date('2027-01-01T00:00:00+07:00');
+export const DEFAULT_VAT_RATE = 10;
 
-export const getDefaultVatRate = (referenceDate = new Date()) => {
-  const parsed = referenceDate instanceof Date ? referenceDate : new Date(referenceDate);
-  if (Number.isNaN(parsed.getTime())) return VAT_RATE_2026;
-  return parsed.getTime() >= VAT_2027_EFFECTIVE_AT.getTime() ? VAT_RATE_2027 : VAT_RATE_2026;
-};
+export const getDefaultVatRate = () => DEFAULT_VAT_RATE;
 
 export const resolveVatRate = (recordOrVatRate, referenceDate = new Date()) => {
   if (recordOrVatRate && typeof recordOrVatRate === 'object' && !(recordOrVatRate instanceof Date)) {

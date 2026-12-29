@@ -48,7 +48,7 @@ export const ContractServices = ({ contract }) => {
   const storedTotalWithVat = Number(contract.totalWithVat);
   const totalWithVat = storedTotalWithVat > 0
     ? storedTotalWithVat
-    : Number(contract.sellingPrice ?? grandTotal) * (1 + Number(contract.vatRate ?? 8) / 100);
+    : Number(contract.sellingPrice ?? grandTotal) * (1 + Number(contract.vatRate ?? 10) / 100);
 
   return (
     <div className="bg-white rounded-2xl shadow-sm border border-gray-200 flex flex-col overflow-hidden animate-in fade-in duration-300">
