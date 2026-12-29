@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useMemo } from 'react';
-import Select from 'react-select';
-import { Search, RotateCcw, Filter, User, Calendar, X, AlertCircle, Clock, CalendarDays, ChevronDown } from 'lucide-react';
+import Select, { components } from 'react-select';
+import { Search, RotateCcw, Filter, User, Calendar, X, AlertCircle, Clock, CalendarDays, ChevronDown, Check } from 'lucide-react';
 import { format, startOfWeek, endOfWeek, startOfMonth, endOfMonth } from 'date-fns';
 import { TASK_STATUS_LABELS } from '../../utils/enums';
 import { cn } from '../../utils/cn';
@@ -41,56 +41,74 @@ const statusSelectStyles = {
     control: (base, state) => ({
         ...base,
         minHeight: '44px',
+        height: '44px',
         borderRadius: '0.75rem',
-        borderColor: state.isFocused ? '#F38820' : '#E5E7EB',
-        backgroundColor: state.isFocused ? '#FFFFFF' : '#F9FAFB',
-        boxShadow: state.isFocused ? '0 0 0 1px #F38820' : 'none',
+        borderColor: state.isFocused ? '#F38820' : state.hasValue ? '#FDBA74' : '#E5E7EB',
+        backgroundColor: state.isFocused ? '#FFFFFF' : state.hasValue ? 'rgba(255, 247, 237, 0.5)' : '#F9FAFB',
+        boxShadow: state.isFocused ? '0 0 0 2px rgba(243, 136, 32, 0.18)' : 'none',
         cursor: 'pointer',
-        '&:hover': { borderColor: state.isFocused ? '#F38820' : '#D1D5DB' }
+        transition: 'all 150ms ease',
+        '&:hover': { borderColor: state.isFocused ? '#F38820' : state.hasValue ? '#FB923C' : '#D1D5DB', backgroundColor: state.hasValue ? 'rgba(255, 247, 237, 0.7)' : '#FFFFFF' }
     }),
-    valueContainer: (base) => ({ ...base, paddingLeft: '0.75rem', paddingRight: '0.5rem' }),
-    input: (base) => ({ ...base, margin: 0, padding: 0, color: '#1F2937', fontSize: '0.875rem' }),
+    valueContainer: (base) => ({
+        ...base,
+        padding: '0 4px 0 12px',
+        flexWrap: 'nowrap',
+        overflow: 'hidden',
+        alignItems: 'center',
+        gap: '4px',
+        height: '42px'
+    }),
+    input: (base) => ({
+        ...base,
+        margin: 0,
+        padding: 0,
+        color: '#1F2937',
+        fontSize: '0.875rem',
+        minWidth: '2px'
+    }),
+    indicatorsContainer: (base) => ({
+        ...base,
+        height: '42px',
+        alignItems: 'center',
+        paddingRight: '4px'
+    }),
     indicatorSeparator: () => ({ display: 'none' }),
-    dropdownIndicator: (base) => ({ ...base, color: '#9CA3AF', paddingRight: '0.75rem' }),
-    clearIndicator: (base) => ({
+    dropdownIndicator: (base) => ({
         ...base,
         color: '#9CA3AF',
-        padding: '0 4px',
-        cursor: 'pointer',
-        '&:hover': { color: '#EF4444' }
+        padding: '6px',
+        '&:hover': { color: '#6B7280' }
     }),
-    placeholder: (base) => ({ ...base, color: '#6B7280', fontSize: '0.875rem', fontWeight: 500 }),
+    clearIndicator: (base) => ({
+        ...base,
+        color: '#EA580C',
+        padding: '4px',
+        borderRadius: '9999px',
+        cursor: 'pointer',
+        '&:hover': { backgroundColor: 'rgba(254, 215, 170, 0.6)', color: '#9A3412' }
+    }),
+    placeholder: (base) => ({ ...base, color: '#6B7280', fontSize: '0.875rem', fontWeight: 500, whiteSpace: 'nowrap' }),
     singleValue: (base) => ({ ...base, color: '#4B5563', fontSize: '0.875rem', fontWeight: 500 }),
-    multiValue: (base) => ({
-        ...base,
-        backgroundColor: '#FFF7ED',
-        borderRadius: '0.375rem',
-        border: '1px solid #FED7AA',
-        margin: '1px'
-    }),
-    multiValueLabel: (base) => ({
-        ...base,
-        color: '#C2410C',
-        fontSize: '0.75rem',
-        fontWeight: 600,
-        padding: '1px 5px'
-    }),
-    multiValueRemove: (base) => ({
-        ...base,
-        color: '#F38820',
-        cursor: 'pointer',
-        padding: '0 3px',
-        borderRadius: '0 0.375rem 0.375rem 0',
-        '&:hover': { backgroundColor: '#FFEDD5', color: '#DC2626' }
-    }),
     menuPortal: (base) => ({ ...base, zIndex: 9999 }),
-    menu: (base) => ({ ...base, zIndex: 9999, borderRadius: '0.75rem', overflow: 'hidden' }),
+    menu: (base) => ({
+        ...base,
+        zIndex: 9999,
+        borderRadius: '0.875rem',
+        overflow: 'hidden',
+        border: '1px solid #F3F4F6',
+        boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05)',
+        minWidth: '240px'
+    }),
+    menuList: (base) => ({ ...base, padding: '6px' }),
     option: (base, state) => ({
         ...base,
-        fontSize: '0.875rem',
+        fontSize: '0.8125rem',
+        borderRadius: '0.5rem',
+        padding: '8px 10px',
         cursor: 'pointer',
-        backgroundColor: state.isSelected ? '#FFF7ED' : state.isFocused ? '#F3F4F6' : '#FFFFFF',
-        color: state.isSelected ? '#F38820' : '#374151',
+        backgroundColor: state.isSelected ? '#FFF7ED' : state.isFocused ? '#F9FAFB' : '#FFFFFF',
+        color: state.isSelected ? '#C2410C' : '#374151',
         fontWeight: state.isSelected ? 600 : 400,
         ':active': {
             backgroundColor: '#FFEDD5',
@@ -98,6 +116,56 @@ const statusSelectStyles = {
         }
     })
 };
+
+const StatusMultiValue = (props) => {
+    const { index, getValue, data, removeProps } = props;
+    const selected = getValue();
+
+    if (index === 0) {
+        return (
+            <div
+                title={data.label}
+                className="inline-flex items-center gap-1 bg-orange-100/80 text-orange-800 border border-orange-200/80 rounded-lg pl-2 pr-1 py-0.5 text-xs font-semibold min-w-0 max-w-full"
+            >
+                <span className="truncate">{data.label}</span>
+                <button
+                    type="button"
+                    {...removeProps}
+                    onMouseDown={(e) => {
+                        e.stopPropagation();
+                        removeProps.onMouseDown?.(e);
+                    }}
+                    className="p-0.5 rounded hover:bg-orange-200/70 text-orange-600 hover:text-red-600 transition-colors shrink-0 cursor-pointer"
+                    aria-label={`Bỏ chọn ${data.label}`}
+                >
+                    <X className="w-3 h-3" />
+                </button>
+            </div>
+        );
+    }
+
+    if (index === 1) {
+        return (
+            <span
+                title={selected.slice(1).map((item) => item.label).join(', ')}
+                className="inline-flex items-center justify-center bg-orange-500 text-white text-[11px] font-bold px-1.5 py-0.5 rounded-md shrink-0 leading-none"
+            >
+                +{selected.length - 1}
+            </span>
+        );
+    }
+
+    return null;
+};
+
+const StatusOption = (props) => (
+    <components.Option {...props}>
+        <div className="flex items-center justify-between gap-2">
+            <span className="truncate">{props.label}</span>
+            {props.isSelected && <Check className="w-3.5 h-3.5 text-orange-500 shrink-0" />}
+        </div>
+    </components.Option>
+);
 
 const DATE_TYPE_OPTIONS = [
     { value: 'plannedEndDate', label: 'Hạn chót (Deadline)', shortLabel: 'Hạn chót' },
@@ -219,9 +287,14 @@ export const TaskFilters = ({
 
     return (
         <div className={cn("bg-white p-4 rounded-2xl shadow-sm border border-gray-100 mb-6 space-y-3", className)}>
-            <div className={`grid grid-cols-1 sm:grid-cols-2 ${canFilterByAssignee ? 'lg:grid-cols-6' : 'lg:grid-cols-5'} gap-3 items-center`}>
+            <div className={cn(
+                "grid grid-cols-1 sm:grid-cols-2 gap-3 items-center",
+                canFilterByAssignee
+                    ? "lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1.25fr)_minmax(0,1.2fr)_minmax(0,1.15fr)_auto]"
+                    : "lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1.35fr)_minmax(0,1.25fr)_auto]"
+            )}>
                 {/* Search */}
-                <div className="sm:col-span-2 relative">
+                <div className="sm:col-span-2 lg:col-span-1 relative">
                     <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
                         <Search className="h-4 w-4 text-gray-400" />
                     </div>
@@ -245,7 +318,7 @@ export const TaskFilters = ({
                 </div>
 
                 {/* Status */}
-                <div className="relative">
+                <div className="relative min-w-0">
                     <Select
                         aria-label="Lọc theo trạng thái"
                         options={statusOptions}
@@ -255,9 +328,11 @@ export const TaskFilters = ({
                         isSearchable={true}
                         isClearable={true}
                         closeMenuOnSelect={false}
+                        hideSelectedOptions={false}
                         menuPortalTarget={typeof document !== 'undefined' ? document.body : null}
                         noOptionsMessage={() => 'Không tìm thấy trạng thái'}
                         placeholder="Tất cả trạng thái"
+                        components={{ MultiValue: StatusMultiValue, Option: StatusOption }}
                         styles={statusSelectStyles}
                     />
                 </div>
