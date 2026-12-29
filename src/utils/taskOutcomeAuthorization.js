@@ -15,7 +15,14 @@ export const canDecideTaskOutcome = (task, currentUserId, project = task?.projec
     task.helperId || task.helper?.id,
   ].filter(Boolean);
 
-  if (performerIds.some(id => isSameUser(id, currentUserId))) return false;
+  const isProjectAccount = Boolean(
+    project?.team?.members?.some(member =>
+      isSameUser(member.user?.id, currentUserId) &&
+      hasTeamMemberRole(member, 'ACCOUNT')
+    )
+  );
+
+  if (performerIds.some(id => isSameUser(id, currentUserId)) && !isProjectAccount) return false;
 
   const isSelfAssigned = Boolean(
     assignerId && performerIds.some(id => isSameUser(id, assignerId))

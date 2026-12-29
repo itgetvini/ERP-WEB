@@ -324,31 +324,52 @@ export const TaskDetailPage = () => {
         setIsSpellCheckStage(true);
     };
 
-    const handleSubmitAfterSpellCheck = async () => {
-        if (isLoadingResultSheets) return;
+    const resetResultModalState = () => {
+        setIsResultModalOpen(false);
+        setIsSpellCheckStage(false);
+        setSpellCheckFile(null);
+        setSpellCheckUrl(null);
+        setSpellCheckFileName(null);
+        setSelectedSheets([]);
+        setSelectedScenarios([]);
+        setSelectedScenarioLabels([]);
+        setCustomRegions([]);
+        setWhitelist([]);
+        setResultFile(null);
+        setResultLink('');
+        setIsLoadingResultSheets(false);
+        if (fileInputRef.current) fileInputRef.current.value = '';
+    };
+
+    const handleSubmitAfterSpellCheck = async ({ skipCheck = false } = {}) => {
+        if (!skipCheck && isLoadingResultSheets) return;
+        const effectiveSheets = skipCheck ? [] : selectedSheets;
+        const effectiveWhitelist = skipCheck ? [] : whitelist;
+        const effectiveScenarios = skipCheck ? [] : selectedScenarios;
+        const effectiveScenarioLabels = skipCheck ? [] : selectedScenarioLabels;
+        const effectiveRegions = skipCheck ? [] : customRegions;
+
         try {
             let resultData = null;
 
             if (submissionType === 'file' && resultFile) {
                 setIsUploading(true);
 
-                await submitResultFile({ id, file: resultFile, projectId: task.project?.id, sheetNames: selectedSheets, whitelist, scenarioIds: selectedScenarios, scenarioLabels: selectedScenarioLabels, regions: customRegions, draft: true }).unwrap();
+                await submitResultFile({
+                    id,
+                    file: resultFile,
+                    projectId: task.project?.id,
+                    sheetNames: effectiveSheets,
+                    whitelist: effectiveWhitelist,
+                    scenarioIds: effectiveScenarios,
+                    scenarioLabels: effectiveScenarioLabels,
+                    regions: effectiveRegions,
+                    draft: true
+                }).unwrap();
 
                 setIsUploading(false);
                 toast.success('Đã lưu kết quả. Bạn có thể chỉnh sửa hoặc gửi duyệt.');
-                setIsResultModalOpen(false);
-                setIsSpellCheckStage(false);
-                setSpellCheckFile(null);
-                setSpellCheckUrl(null);
-                setSpellCheckFileName(null);
-                setSelectedSheets([]);
-                setSelectedScenarios([]);
-                setSelectedScenarioLabels([]);
-                setCustomRegions([]);
-                setWhitelist([]);
-                setResultFile(null);
-                setResultLink('');
-                if (fileInputRef.current) fileInputRef.current.value = '';
+                resetResultModalState();
                 return;
             } else if (submissionType === 'link' && resultLink.trim()) {
                 resultData = {
@@ -362,33 +383,18 @@ export const TaskDetailPage = () => {
                 id,
                 result: resultData,
                 projectId: task.project?.id,
-                sheetNames: selectedSheets,
-                whitelist,
-                scenarioIds: selectedScenarios,
-                scenarioLabels: selectedScenarioLabels,
-                regions: customRegions,
-                checkFileUrl: submissionType === 'link' ? spellCheckUrl : undefined,
-                checkFileName: submissionType === 'link' ? spellCheckFileName : undefined,
+                sheetNames: effectiveSheets,
+                whitelist: effectiveWhitelist,
+                scenarioIds: effectiveScenarios,
+                scenarioLabels: effectiveScenarioLabels,
+                regions: effectiveRegions,
+                checkFileUrl: !skipCheck && submissionType === 'link' ? spellCheckUrl : undefined,
+                checkFileName: !skipCheck && submissionType === 'link' ? spellCheckFileName : undefined,
                 draft: true
             }).unwrap();
 
             toast.success('Đã lưu kết quả. Bạn có thể chỉnh sửa hoặc gửi duyệt.');
-            setIsResultModalOpen(false);
-            setIsSpellCheckStage(false);
-            setSpellCheckFile(null);
-            setSpellCheckUrl(null);
-            setSpellCheckFileName(null);
-            setSelectedSheets([]);
-            setSelectedScenarios([]);
-            setSelectedScenarioLabels([]);
-            setCustomRegions([]);
-            setWhitelist([]);
-            setResultFile(null);
-            setResultLink('');
-
-            if (fileInputRef.current) {
-                fileInputRef.current.value = '';
-            }
+            resetResultModalState();
         } catch (err) {
             setIsUploading(false);
             toast.error(err?.data?.message || err?.message || 'Có lỗi xảy ra khi gửi kết quả');
@@ -1344,20 +1350,31 @@ export const TaskDetailPage = () => {
                             </div>
                         )}
 
-                        <div className="pt-4 flex gap-3">
+                        <div className="pt-4 flex flex-wrap gap-3">
                             <Button
                                 variant="outline"
-                                className="flex-1 rounded-2xl py-4"
+                                className="rounded-2xl py-4 px-4"
                                 onClick={() => setIsResultModalOpen(false)}
+                                disabled={isSubmittingResult || isSubmittingResultFile || isUploading}
                             >
                                 Hủy
+                            </Button>
+
+                            <Button
+                                variant="outline"
+                                className="flex-1 rounded-2xl py-4 border-amber-300 text-amber-700 hover:bg-amber-50"
+                                onClick={() => handleSubmitAfterSpellCheck({ skipCheck: true })}
+                                isLoading={isSubmittingResult || isSubmittingResultFile || isUploading}
+                                disabled={isPreparingSpellCheck || !isResultReady || isSubmittingResult || isSubmittingResultFile || isUploading}
+                            >
+                                Bỏ qua kiểm tra &amp; Lưu
                             </Button>
 
                             <Button
                                 className="flex-1 rounded-2xl py-4 shadow-lg shadow-blue-200"
                                 onClick={handleStartSpellCheck}
                                 isLoading={isPreparingSpellCheck}
-                                disabled={isPreparingSpellCheck || !isResultReady}
+                                disabled={isPreparingSpellCheck || !isResultReady || isSubmittingResult || isSubmittingResultFile || isUploading}
                             >
                                 {isPreparingSpellCheck ? 'Đang chuẩn bị...' : 'Tiếp tục'}
                             </Button>
@@ -1389,10 +1406,11 @@ export const TaskDetailPage = () => {
                             />
                         </PanelErrorBoundary>
 
-                        <div className="pt-4 flex gap-3">
+                        <div className="pt-4 flex flex-wrap gap-3">
                             <Button
                                 variant="outline"
-                                className="flex-1 rounded-2xl py-4"
+                                className="rounded-2xl py-4 px-4"
+                                disabled={isSubmittingResult || isSubmittingResultFile || isUploading}
                                 onClick={() => {
                                     setIsSpellCheckStage(false);
                                     setSpellCheckFile(null);
@@ -1410,8 +1428,18 @@ export const TaskDetailPage = () => {
                             </Button>
 
                             <Button
+                                variant="outline"
+                                className="flex-1 rounded-2xl py-4 border-amber-300 text-amber-700 hover:bg-amber-50"
+                                onClick={() => handleSubmitAfterSpellCheck({ skipCheck: true })}
+                                isLoading={isSubmittingResult || isSubmittingResultFile || isUploading}
+                                disabled={isSubmittingResult || isSubmittingResultFile || isUploading}
+                            >
+                                Bỏ qua kiểm tra &amp; Lưu
+                            </Button>
+
+                            <Button
                                 className="flex-1 rounded-2xl py-4 shadow-lg shadow-blue-200"
-                                onClick={handleSubmitAfterSpellCheck}
+                                onClick={() => handleSubmitAfterSpellCheck()}
                                 isLoading={isSubmittingResult || isSubmittingResultFile || isUploading}
                                 disabled={isSubmittingResult || isSubmittingResultFile || isUploading || isLoadingResultSheets}
                             >
