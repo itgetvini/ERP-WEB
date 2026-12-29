@@ -33,6 +33,7 @@ const CustomersPage = lazyNamed(() => import('./pages/Customers/CustomersPage'),
 const CustomerDetailPage = lazyNamed(() => import('./pages/Customers/CustomerDetailPage'), 'CustomerDetailPage');
 const OpportunitiesPage = lazyNamed(() => import('./pages/Opportunities/OpportunitiesPage'), 'OpportunitiesPage');
 const OpportunityDetailPage = lazyNamed(() => import('./pages/Opportunities/OpportunityDetailPage/OpportunityDetailPage'), 'OpportunityDetailPage');
+const QuotationRedirectPage = lazyNamed(() => import('./pages/Opportunities/QuotationRedirectPage'), 'QuotationRedirectPage');
 const ServicesPage = lazyNamed(() => import('./pages/Services/ServicesPage'), 'ServicesPage');
 const ServiceDetailPage = lazyNamed(() => import('./pages/Services/ServiceDetailPage'), 'ServiceDetailPage');
 const JobsPage = lazyNamed(() => import('./pages/Jobs/JobsPage'), 'JobsPage');
@@ -136,6 +137,7 @@ function AppContent() {
             <Route path="/customers/:id" element={<RoleRoute path="/customers/:id" element={<CustomerDetailPage />} />} />
             <Route path="/opportunities" element={<RoleRoute path="/opportunities" element={<OpportunitiesPage />} />} />
             <Route path="/opportunities/:id" element={<RoleRoute path="/opportunities/:id" element={<OpportunityDetailPage />} />} />
+            <Route path="/quotations/:id" element={<RoleRoute path="/opportunities/:id" element={<QuotationRedirectPage />} />} />
             <Route path="/services" element={<RoleRoute path="/services" element={<ServicesPage />} />} />
             <Route path="/services/:id" element={<RoleRoute path="/services/:id" element={<ServiceDetailPage />} />} />
             <Route path="/jobs" element={<RoleRoute path="/jobs" element={<JobsPage />} />} />
