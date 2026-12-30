@@ -375,13 +375,17 @@ export const ContractInfo = ({ contract, projectId, project, budgetSummary = nul
     const isProjectManager = isSameUser(projectManagerMember?.user?.id, currentUserId) ||
         isSameUser(project?.projectManager?.id, currentUserId) ||
         Boolean(project?.team?.members?.some((m) => hasTeamMemberRole(m, 'PROJECT_MANAGER') && isSameUser(m.user?.id, currentUserId)));
+    const isProjectAccount = user?.role === 'ACCOUNT' && (
+        isProjectLead ||
+        Boolean(project?.team?.members?.some((m) => hasTeamMemberRole(m, 'ACCOUNT') && isSameUser(m.user?.id, currentUserId)))
+    );
     const isClosed = propIsClosed ?? ['COMPLETED', 'CANCELLED'].includes(project?.status);
     const isOnHold = propIsOnHold ?? (project?.status === 'ON_HOLD' || Boolean(project?.isOnHold));
     const isAdminOrBOD = ['ADMIN', 'BOD'].includes(user?.role);
     const canSeeAllTasks = isAdminOrBOD || isProjectLead || isProjectManager;
     // Khi dự án tạm dừng (ON_HOLD) hoặc đã đóng (COMPLETED/CANCELLED),
     // toàn bộ chức năng gửi nghiệm thu và chỉnh sửa nickname dịch vụ đều bị khóa.
-    const canSendAcceptance = !isClosed && !isOnHold && (isAdminOrBOD || isProjectManager || user?.role === 'ADMIN_SALE');
+    const canSendAcceptance = !isClosed && !isOnHold && (isAdminOrBOD || isProjectManager || isProjectAccount || user?.role === 'ADMIN_SALE');
     const canEditServiceNickname = !isClosed && !isOnHold && canSeeAllTasks;
 
     const projectTasksMap = useMemo(() => {

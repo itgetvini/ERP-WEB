@@ -305,7 +305,7 @@ export const TaskTable = ({
     const isTeamMember = Boolean(project?.team?.members?.some(m => isSameUser(m.user?.id, currentUserId)));
 
     const canSeeTable = true;
-    const canCreateProjectWork = !isClosed && !isOnHold && ['PM', 'ACCOUNT', 'ADMIN'].includes(user?.role);
+    const canCreateProjectWork = !isClosed && !isOnHold && (['PM', 'ADMIN'].includes(user?.role) || (user?.role === 'ACCOUNT' && isProjectLead));
     const isProjectInProgress = !isClosed && !isOnHold && (project?.status === 'IN_PROGRESS' || project?.status === 'CONFIRMED');
 
     const hasMainPerformer = (task) => Boolean(
