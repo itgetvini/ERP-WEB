@@ -382,6 +382,7 @@ export const ContractInfo = ({ contract, projectId, project, budgetSummary = nul
     const isClosed = propIsClosed ?? ['COMPLETED', 'CANCELLED'].includes(project?.status);
     const isOnHold = propIsOnHold ?? (project?.status === 'ON_HOLD' || Boolean(project?.isOnHold));
     const isAdminOrBOD = ['ADMIN', 'BOD'].includes(user?.role);
+    const canViewServicePricing = ['ADMIN', 'BOD', 'ADMIN_SALE'].includes(user?.role);
     const canSeeAllTasks = isAdminOrBOD || isProjectLead || isProjectManager;
     // Khi dự án tạm dừng (ON_HOLD) hoặc đã đóng (COMPLETED/CANCELLED),
     // toàn bộ chức năng gửi nghiệm thu và chỉnh sửa nickname dịch vụ đều bị khóa.
@@ -751,10 +752,12 @@ export const ContractInfo = ({ contract, projectId, project, budgetSummary = nul
                                                                         )}
                                                                     </div>
 
-                                                                    <div className="mt-2.5 flex flex-wrap gap-4 text-xs">
-                                                                        <div><span className="text-gray-500">Giá vốn (gồm ngân sách): </span><strong className="text-gray-800">{item.pricingCost == null ? 'Chưa có dữ liệu' : formatCurrency(item.pricingCost)}</strong></div>
-                                                                        <div><span className="text-gray-500">Giá bán: </span><strong className="text-gray-800">{item.sellingPrice == null ? 'Chưa có dữ liệu' : formatCurrency(item.sellingPrice)}</strong></div>
-                                                                    </div>
+                                                                    {canViewServicePricing && (
+                                                                        <div className="mt-2.5 flex flex-wrap gap-4 text-xs">
+                                                                            <div><span className="text-gray-500">Giá vốn (gồm ngân sách): </span><strong className="text-gray-800">{item.pricingCost == null ? 'Chưa có dữ liệu' : formatCurrency(item.pricingCost)}</strong></div>
+                                                                            <div><span className="text-gray-500">Giá bán: </span><strong className="text-gray-800">{item.sellingPrice == null ? 'Chưa có dữ liệu' : formatCurrency(item.sellingPrice)}</strong></div>
+                                                                        </div>
+                                                                    )}
                                                                     {/* Hàng chỉ số tài chính dịch vụ */}
                                                                     {item.service?.isBudget === true && (
                                                                     <div className="mt-2.5 flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
